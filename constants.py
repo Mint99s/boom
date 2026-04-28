@@ -1,0 +1,68 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+"""
+游戏常量配置
+"""
+
+# 游戏窗口设置
+TILE_SIZE = 48
+MAP_WIDTH = 15
+MAP_HEIGHT = 13
+SCREEN_WIDTH = MAP_WIDTH * TILE_SIZE
+SCREEN_HEIGHT = MAP_HEIGHT * TILE_SIZE + 60
+FPS = 60
+
+# 颜色定义
+WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
+RED = (255, 0, 0)
+GREEN = (0, 255, 0)
+BLUE = (0, 0, 255)
+YELLOW = (255, 255, 0)
+GRAY = (128, 128, 128)
+DARK_GRAY = (64, 64, 64)
+
+# 游戏状态
+STATE_START = "start"
+STATE_PLAYING = "playing"
+STATE_PAUSED = "paused"
+STATE_WIN = "win"
+STATE_LOSE = "lose"
+
+# 玩家初始设置
+PLAYER_START_X = 1
+PLAYER_START_Y = 1
+PLAYER_SPEED = 3
+PLAYER_MAX_BOMBS = 1
+PLAYER_FIRE_RANGE = 1
+PLAYER_LIVES = 3
+
+# 炸弹设置
+BOMB_TIMER = 2000
+BOMB_EXPLOSION_TIME = 500
+
+# 敌人设置
+ENEMY_SPEED = 1.5
+ENEMY_MOVE_INTERVAL = 500
+
+# 地图元素类型
+TILE_EMPTY = 0
+TILE_WALL = 1
+TILE_BREAKABLE = 2
+
+# 道具类型
+POWERUP_FIRE = 0
+POWERUP_BOMB = 1
+POWERUP_SPEED = 2
+POWERUP_HEART = 3
+
+# 道具掉落概率
+POWERUP_DROP_CHANCE = 0.3
+
+# 方向定义
+DIRS = [
+    (-1, 0),
+    (1, 0),
+    (0, -1),
+    (0, 1)
+]
