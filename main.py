@@ -7,6 +7,7 @@
 import pygame
 import os
 import sys
+import random
 
 # 导入游戏模块
 from constants import (
@@ -189,12 +190,10 @@ class BombermanGame:
         if not self.player.can_place_bomb():
             return
         
-        # 检查当前位置是否已经有炸弹
         for bomb in self.bombs:
             if bomb.grid_x == self.player.grid_x and bomb.grid_y == self.player.grid_y:
                 return
         
-        # 创建炸弹
         bomb = Bomb(
             self.player.grid_x,
             self.player.grid_y,
@@ -206,50 +205,62 @@ class BombermanGame:
         self.bombs.add(bomb)
         self.player.current_bombs += 1
     
+    def _create_enemy_bomb(self, enemy):
+        """敌人放置炸弹"""
+        if enemy.current_bombs >= enemy.max_bombs:
+            return
+        
+        for bomb in self.bombs:
+            if bomb.grid_x == enemy.grid_x and bomb.grid_y == enemy.grid_y:
+                return
+        
+        bomb = Bomb(
+            enemy.grid_x,
+            enemy.grid_y,
+            enemy,
+            self.images["bomb"],
+            enemy.fire_range,
+            pygame.time.get_ticks()
+        )
+        self.bombs.add(bomb)
+        enemy.current_bombs += 1
+    
     def _explode_bomb(self, bomb):
         """炸弹爆炸"""
-        # 获取爆炸位置
         center_pos, horizontal_positions, vertical_positions, destroyed_walls = \
             bomb.get_explosion_positions(self.map_data, self.walls, self.breakable_walls)
         
         current_time = pygame.time.get_ticks()
         
-        # 创建中心火焰
         flame = Flame(center_pos[0], center_pos[1], Flame.CENTER, self.images, current_time)
         self.flames.add(flame)
         
-        # 创建水平方向火焰
         for x, y, direction in horizontal_positions:
             flame = Flame(x, y, direction, self.images, current_time)
             self.flames.add(flame)
         
-        # 创建垂直方向火焰
         for x, y, direction in vertical_positions:
             flame = Flame(x, y, direction, self.images, current_time)
             self.flames.add(flame)
         
-        # 处理被摧毁的可破坏墙
         for wall in destroyed_walls:
-            # 从地图数据中移除
             wall_x = wall.rect.x // TILE_SIZE
             wall_y = wall.rect.y // TILE_SIZE
             if 0 <= wall_y < len(self.map_data) and 0 <= wall_x < len(self.map_data[wall_y]):
                 self.map_data[wall_y][wall_x] = 0
             
-            # 有概率掉落道具
-            import random
             if random.random() < POWERUP_DROP_CHANCE:
                 powerup_type = PowerUp.get_random_type()
                 powerup = PowerUp(wall_x, wall_y, powerup_type, self.images)
                 self.powerups.add(powerup)
             
-            # 移除墙
             wall.kill()
             self.score += 10
         
-        # 移除炸弹
         bomb.kill()
-        if bomb.owner == self.player:
+        if hasattr(bomb.owner, 'is_enemy') and bomb.owner.is_enemy:
+            bomb.owner.current_bombs -= 1
+        elif bomb.owner == self.player:
             self.player.current_bombs -= 1
     
     def _check_collisions(self):
@@ -432,10 +443,13 @@ class BombermanGame:
             # 更新火焰
             self.flames.update(current_time)
             
-            # 更新敌人
             for enemy in self.enemies:
-                enemy.update(current_time, self.map_data, self.walls,
-                           self.breakable_walls, self.bombs, self.player)
+                should_place_bomb = enemy.update(
+                    current_time, self.map_data, self.walls,
+                    self.breakable_walls, self.bombs, self.player
+                )
+                if should_place_bomb:
+                    self._create_enemy_bomb(enemy)
             
             # 更新道具动画
             for powerup in self.powerups:
