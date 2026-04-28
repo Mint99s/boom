@@ -338,11 +338,11 @@ class BombermanGame:
                 if self.state == STATE_PLAYING:
                     if event.key == pygame.K_SPACE:
                         self._create_bomb()
-                    elif event.key == pygame.K_p or event.key == pygame.K_P:
+                    elif event.key == pygame.K_p:
                         self.state = STATE_PAUSED
                 
                 elif self.state == STATE_PAUSED:
-                    if event.key == pygame.K_p or event.key == pygame.K_P:
+                    if event.key == pygame.K_p:
                         self.state = STATE_PLAYING
             
             if event.type == pygame.MOUSEBUTTONDOWN:
